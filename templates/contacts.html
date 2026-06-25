@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyLine — Контакты</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="{% url 'index-page' %}" class="logo">
+        {% if site_settings.logo %}
+          <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.title }}" class="logo__img" />
+        {% else %}
+          <span class="logo__icon">✈</span>
+        {% endif %}
+        <span class="logo__text">{{ site_settings.title|default:"SkyLine"|safe }}</span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="{% url 'index-page' %}" class="nav__link">Главная</a>
+        <a href="{% url 'about-page' %}" class="nav__link">О нас</a>
+        <a href="{% url 'contacts-page' %}" class="nav__link nav__link--active">Контакты</a>
+      </nav>
+      <a href="{% url 'contacts-page' %}" class="btn btn--primary header__btn">Купить билет</a>
+      <button class="burger" id="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Page hero -->
+  <section class="pagehead">
+    <div class="container">
+      <span class="hero__badge reveal">Контакты</span>
+      <h1 class="pagehead__title reveal">{{ contact_info.page_title|default:"Мы всегда на связи" }}</h1>
+      <p class="pagehead__text reveal">
+        {{ contact_info.page_description|default:"Остались вопросы? Напишите нам или позвоните — поддержка работает 24/7." }}
+      </p>
+    </div>
+  </section>
+
+  <!-- Contact cards -->
+  <section class="section">
+    <div class="container contact-cards">
+      <div class="ccard reveal">
+        <span class="ccard__ic">📞</span>
+        <h3>{{ contact_info.phone_title|default:"Телефон" }}</h3>
+        <a href="tel:{{ contact_info.phone_number|default:'+78001234567' }}">{{ contact_info.phone_number|default:'+7 800 123-45-67' }}</a>
+        <p>{{ contact_info.phone_sub|default:"Звонок бесплатный по всей стране" }}</p>
+      </div>
+      <div class="ccard reveal">
+        <span class="ccard__ic">✉</span>
+        <h3>{{ contact_info.email_title|default:"Email" }}</h3>
+        <a href="mailto:{{ contact_info.email_address|default:'hello@skyline.aero' }}">{{ contact_info.email_address|default:'hello@skyline.aero' }}</a>
+        <p>{{ contact_info.email_sub|default:"Ответим в течение часа" }}</p>
+      </div>
+      <div class="ccard reveal">
+        <span class="ccard__ic">📍</span>
+        <h3>{{ contact_info.office_title|default:"Офис" }}</h3>
+        <a href="#map">{{ contact_info.office_address|default:"Бишкек, проспект Манаса 40" }}</a>
+        <p>{{ contact_info.office_sub|default:"Пн–Вс, 09:00 – 21:00" }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Form + map -->
+  <section class="section section--alt">
+    <div class="container contact">
+      <div class="contact__form-wrap reveal">
+        <span class="eyebrow">Форма обратной связи</span>
+        <h2 class="section__title">{{ contact_info.form_title|default:"Напишите нам" }}</h2>
+        <form class="contact__form" id="contactForm" method="post" action="{% url 'contacts-page' %}">
+          {% csrf_token %}
+          <div class="field">
+            <label>Имя</label>
+            <input type="text" name="name" placeholder="Ваше имя" required />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="you@mail.com" required />
+          </div>
+          <div class="field">
+            <label>Телефон</label>
+            <input type="tel" name="phone" placeholder="+7 ___ ___-__-__" />
+          </div>
+          <div class="field">
+            <label>Сообщение</label>
+            <textarea name="message" rows="4" placeholder="Чем можем помочь?" required></textarea>
+          </div>
+          <button type="submit" class="btn btn--primary">Отправить</button>
+          <p class="form__status" id="formStatus"></p>
+        </form>
+      </div>
+      <div class="contact__map reveal" id="map">
+        {% if contact_info.map_iframe %}
+          {{ contact_info.map_iframe|safe }}
+        {% else %}
+          <iframe
+            src="https://www.google.com/maps?q=Bishkek&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Карта"></iframe>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__col">
+        <a href="{% url 'index-page' %}" class="logo logo--light">
+          <span class="logo__icon">{{ footer.logo_icon|default:"✈" }}</span>
+          <span class="logo__text">{{ footer.logo_text|default:"SkyLine"|safe }}</span>
+        </a>
+        <p>{{ footer.description|default:"Авиакомпания нового поколения. Летаем туда, где вас ждут." }}</p>
+      </div>
+      <div class="footer__col">
+        <h5>Навигация</h5>
+        <a href="{% url 'index-page' %}">Главная</a>
+        <a href="{% url 'about-page' %}">О нас</a>
+        <a href="{% url 'contacts-page' %}">Контакты</a>
+      </div>
+      <div class="footer__col">
+        <h5>Контакты</h5>
+        {% if footer.phone %}<a href="tel:{{ footer.phone }}">{{ footer.phone }}</a>{% else %}<a href="tel:+78001234567">+7 800 123-45-67</a>{% endif %}
+        {% if footer.email %}<a href="mailto:{{ footer.email }}">{{ footer.email }}</a>{% else %}<a href="mailto:hello@skyline.aero">hello@skyline.aero</a>{% endif %}
+        <p>{{ footer.address|default:"Бишкек, проспект Манаса 40" }}</p>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <div class="container">{{ footer.copyright_text|default:"© 2026 SkyLine. Все права защищены." }}</div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

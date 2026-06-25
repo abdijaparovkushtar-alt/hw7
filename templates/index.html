@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ site_settings.title|default:"SkyLine" }} — Авиакомпания</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="{% url 'index-page' %}" class="logo">
+        {% if site_settings.logo %}
+          <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.title }}" class="logo__img" />
+        {% else %}
+          <span class="logo__icon">✈</span>
+        {% endif %}
+        <span class="logo__text">{{ site_settings.title|default:"SkyLine"|safe }}</span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="{% url 'index-page' %}" class="nav__link nav__link--active">Главная</a>
+        <a href="{% url 'about-page' %}" class="nav__link">О нас</a>
+        <a href="{% url 'contacts-page' %}" class="nav__link">Контакты</a>
+      </nav>
+      <a href="{% url 'contacts-page' %}" class="btn btn--primary header__btn">Купить билет</a>
+      <button class="burger" id="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__bg" style="background-image:url('{% if hero.image %}{{ hero.image.url }}{% else %}https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2400&q=80{% endif %}')"></div>
+    <div class="hero__overlay"></div>
+    <div class="container hero__inner">
+      <div class="hero__content reveal">
+        <span class="hero__badge">{{ hero.badge|default:"Летаем по 120 направлениям" }}</span>
+        <h1 class="hero__title">{{ hero.title|default:"Открой небо <br />вместе со <span>SkyLine</span>"|safe }}</h1>
+        <p class="hero__text">
+          {{ hero.description|default:"Комфортные перелёты, безупречный сервис и лучшие цены на билеты. Путешествуй туда, где тебя ждут." }}
+        </p>
+        <div class="hero__actions">
+          <a href="{% url 'contacts-page' %}" class="btn btn--primary">{{ hero.button_text_1|default:"Найти рейс" }}</a>
+          <a href="{% url 'about-page' %}" class="btn btn--ghost btn--ghost-light">{{ hero.button_text_2|default:"О компании" }}</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search card -->
+    <div class="container">
+      <form class="search reveal" id="searchForm" method="post" action="{% url 'search-tickets' %}">
+        {% csrf_token %}
+        <div class="search__field">
+          <label>Откуда</label>
+          <input type="text" name="origin" placeholder="Бишкек" required />
+        </div>
+        <div class="search__field">
+          <label>Куда</label>
+          <input type="text" name="destination" placeholder="Стамбул" required />
+        </div>
+        <div class="search__field">
+          <label>Дата</label>
+          <input type="date" name="date" required />
+        </div>
+        <div class="search__field">
+          <label>Пассажиры</label>
+          <input type="number" name="passengers" min="1" value="1" required />
+        </div>
+        <button type="submit" class="btn btn--primary search__btn">Поиск рейсов</button>
+        <div id="searchStatus" style="width: 100%; text-align: center; margin-top: 15px; font-weight: bold;"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="section stats">
+    <div class="container stats__grid">
+      {% for stat in stats %}
+      <div class="stat reveal">
+        <span class="stat__num">{{ stat.number }}</span>
+        <span class="stat__label">{{ stat.label }}</span>
+      </div>
+      {% empty %}
+      <div class="stat reveal"><span class="stat__num">15+</span><span class="stat__label">лет в небе</span></div>
+      <div class="stat reveal"><span class="stat__num">120</span><span class="stat__label">направлений</span></div>
+      <div class="stat reveal"><span class="stat__num">2.4M</span><span class="stat__label">пассажиров в год</span></div>
+      <div class="stat reveal"><span class="stat__num">98%</span><span class="stat__label">рейсов вовремя</span></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Destinations -->
+  <section class="section">
+    <div class="container">
+      <div class="section__head reveal">
+        <span class="eyebrow">Направления</span>
+        <h2 class="section__title">Популярные маршруты</h2>
+        <p class="section__sub">Выбирай город мечты — мы доставим тебя с комфортом.</p>
+      </div>
+      <div class="cards">
+        {% for dest in destinations %}
+        <article class="card reveal">
+          <div class="card__img" style="background-image:url('{{ dest.image.url }}')"></div>
+          <div class="card__body">
+            <div class="card__row"><h3>{{ dest.title }}</h3><span class="card__price">{{ dest.price }}</span></div>
+            <p>{{ dest.description }}</p>
+          </div>
+        </article>
+        {% empty %}
+        <article class="card reveal">
+          <div class="card__img" style="background-image:url('https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=800&q=80')"></div>
+          <div class="card__body">
+            <div class="card__row"><h3>Стамбул</h3><span class="card__price">от 12 900 ₽</span></div>
+            <p>Город двух континентов, базары и Босфор.</p>
+          </div>
+        </article>
+        <article class="card reveal">
+          <div class="card__img" style="background-image:url('https://images.unsplash.com/photo-1538970272646-f61fabb3a8a2?auto=format&fit=crop&w=800&q=80')"></div>
+          <div class="card__body">
+            <div class="card__row"><h3>Дубай</h3><span class="card__price">от 18 500 ₽</span></div>
+            <p>Небоскрёбы, пляжи и роскошь пустыни.</p>
+          </div>
+        </article>
+        <article class="card reveal">
+          <div class="card__img" style="background-image:url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80')"></div>
+          <div class="card__body">
+            <div class="card__row"><h3>Париж</h3><span class="card__price">от 21 300 ₽</span></div>
+            <p>Эйфелева башня, кофе и набережные Сены.</p>
+          </div>
+        </article>
+        <article class="card reveal">
+          <div class="card__img" style="background-image:url('https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=800&q=80')"></div>
+          <div class="card__body">
+            <div class="card__row"><h3>Токио</h3><span class="card__price">от 34 700 ₽</span></div>
+            <p>Неон, традиции и лучшая кухня мира.</p>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- How to order -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section__head reveal">
+        <span class="eyebrow">{{ order_section.eyebrow|default:"Как заказать" }}</span>
+        <h2 class="section__title">{{ order_section.title|default:"Простые шаги для покупки билета" }}</h2>
+        <p class="section__sub">{{ order_section.description|default:"Процесс заказа авиабилетов на нашем сайте займет не более 5 минут." }}</p>
+      </div>
+      <div class="values">
+        {% for step in order_steps %}
+        <div class="value reveal">
+          <span class="value__ic">{{ step.icon }}</span>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.description }}</p>
+        </div>
+        {% empty %}
+        <div class="value reveal">
+          <span class="value__ic">🔍</span>
+          <h3>1. Поиск рейса</h3>
+          <p>Введите пункты вылета и назначения, выберите даты и количество пассажиров.</p>
+        </div>
+        <div class="value reveal">
+          <span class="value__ic">📝</span>
+          <h3>2. Ввод данных</h3>
+          <p>Заполните персональные данные пассажиров в соответствии с паспортом.</p>
+        </div>
+        <div class="value reveal">
+          <span class="value__ic">💳</span>
+          <h3>3. Оплата</h3>
+          <p>Оплатите билет удобным способом с помощью банковской карты или онлайн-кошелька.</p>
+        </div>
+        <div class="value reveal">
+          <span class="value__ic">✈</span>
+          <h3>4. Получение</h3>
+          <p>Маршрутная квитанция придет на вашу электронную почту в течение нескольких минут.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section">
+    <div class="container features">
+      <div class="features__img reveal" style="background-image:url('{% if feature_section.image %}{{ feature_section.image.url }}{% else %}https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=80{% endif %}')"></div>
+      <div class="features__content reveal">
+        <span class="eyebrow">{{ feature_section.eyebrow|default:"Почему мы" }}</span>
+        <h2 class="section__title">{{ feature_section.title|default:"Сервис, в который влюбляешься" }}</h2>
+        <ul class="features__list">
+          {% for feature in features %}
+          <li><span class="features__ic">{{ feature.icon }}</span><div><h4>{{ feature.title }}</h4><p>{{ feature.description }}</p></div></li>
+          {% empty %}
+          <li><span class="features__ic">★</span><div><h4>Комфорт на борту</h4><p>Просторные кресла, питание и развлечения в каждом классе.</p></div></li>
+          <li><span class="features__ic">⏱</span><div><h4>Точность рейсов</h4><p>98% вылетов строго по расписанию — мы ценим ваше время.</p></div></li>
+          <li><span class="features__ic">♥</span><div><h4>Забота о пассажирах</h4><p>Поддержка 24/7 на родном языке в любой точке мира.</p></div></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="cta reveal">
+        <h2>Готовы к новому путешествию?</h2>
+        <p>Подпишитесь и получайте лучшие предложения на билеты первыми.</p>
+        <form class="cta__form" id="subscribeForm" method="post" action="{% url 'subscribe' %}">
+          {% csrf_token %}
+          <input type="email" name="email" placeholder="Ваш email" required />
+          <button type="submit" class="btn btn--primary">Подписаться</button>
+          <div id="subscribeStatus" style="width: 100%; text-align: center; margin-top: 15px; font-weight: bold;"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__col">
+        <a href="{% url 'index-page' %}" class="logo logo--light">
+          <span class="logo__icon">{{ footer.logo_icon|default:"✈" }}</span>
+          <span class="logo__text">{{ footer.logo_text|default:"SkyLine"|safe }}</span>
+        </a>
+        <p>{{ footer.description|default:"Авиакомпания нового поколения. Летаем туда, где вас ждут." }}</p>
+      </div>
+      <div class="footer__col">
+        <h5>Навигация</h5>
+        <a href="{% url 'index-page' %}">Главная</a>
+        <a href="{% url 'about-page' %}">О нас</a>
+        <a href="{% url 'contacts-page' %}">Контакты</a>
+      </div>
+      <div class="footer__col">
+        <h5>Контакты</h5>
+        {% if footer.phone %}<a href="tel:{{ footer.phone }}">{{ footer.phone }}</a>{% else %}<a href="tel:+78001234567">+7 800 123-45-67</a>{% endif %}
+        {% if footer.email %}<a href="mailto:{{ footer.email }}">{{ footer.email }}</a>{% else %}<a href="mailto:hello@skyline.aero">hello@skyline.aero</a>{% endif %}
+        <p>{{ footer.address|default:"Бишкек, проспект Манаса 40" }}</p>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <div class="container">{{ footer.copyright_text|default:"© 2026 SkyLine. Все права защищены." }}</div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
